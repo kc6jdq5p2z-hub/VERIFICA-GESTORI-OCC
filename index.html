@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Esame - Gestione Crisi da Sovraindebitamento</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .timer-container {
+            background: #ff6b6b;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        
+        .timer-label {
+            font-size: 14px;
+            margin-bottom: 10px;
+            font-weight: normal;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .candidate-info {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .candidate-info h2 {
+            color: #2a5298;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+        
+        .question-block {
+            background: #ffffff;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: all 0.3s;
+        }
+        
+        .question-block:hover {
+            border-color: #2a5298;
+            box-shadow: 0 5px 15px rgba(42, 82, 152, 0.1);
+        }
+        
+        .question-number {
+            display: inline-block;
+            background: #2a5298;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .answer-option {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .answer-option:hover {
+            background: #f8f9fa;
+            border-color: #2a5298;
+        }
+        
+        .answer-option input[type="radio"] {
+            margin-right: 15px;
+            margin-top: 3px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .answer-option label {
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1.6;
+            color: #444;
+            flex: 1;
+        }
+        
+        .answer-option.selected {
+            background: #e7f3ff;
+            border-color: #2a5298;
+        }
+        
+        .submit-section {
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .warning {
+            color: #ff6b6b;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            animation: slideDown 0.3s;
+        }
+        
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .modal-content h2 {
+            color: #2a5298;
+            margin-bottom: 20px;
+        }
+        
+        .modal-content p {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .modal-btn {
+            background: #2a5298;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 0 10px;
+        }
+        
+        .modal-btn.cancel {
+            background: #6c757d;
+        }
+        
+        .expired-message {
+            display: none;
+            text-align: center;
+            padding: 50px;
+        }
+        
+        .expired-message h2 {
+            color: #ff6b6b;
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+            
+            .question-text {
+                font-size: 16px;
+            }
+            
+            .answer-option label {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>QUESTIONARIO DI ESAME</h1>
+            <p>Gestione della Crisi da Sovraindebitamento</p>
+        </div>
+        
+        <div class="timer-container">
+            <div class="timer-label">TEMPO RIMANENTE</div>
+            <div id="timer">60:00</div>
+        </div>
+        
+        <div class="content" id="quizContent">
+            <div class="candidate-info">
+                <h2>Dati del Candidato</h2>
+                <div class="input-group">
+                    <label for="nome">Nome *</label>
+                    <input type="text" id="nome" required placeholder="Inserisci il tuo nome">
+                </div>
+                <div class="input-group">
+                    <label for="cognome">Cognome *</label>
+                    <input type="text" id="cognome" required placeholder="Inserisci il tuo cognome">
+                </div>
+            </div>
+            
+            <form id="quizForm">
+                <!-- Domanda 1 -->
+                <div class="question-block">
+                    <span class="question-number">Domanda 1 di 10</span>
+                    <div class="question-text">
+                        Quale è il presupposto soggettivo fondamentale affinché il debitore possa accedere all'esdebitazione dell'incapiente ex art. 283 CCII?
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q1" value="A" id="q1a">
+                        <label for="q1a">Aver offerto ai creditori una percentuale minima del 10% del debito complessivo</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q1" value="B" id="q1b">
+                        <label for="q1b">Non essere stato in grado di offrire alcuna utilità, diretta o indiretta, ai creditori, nemmeno in prospettiva futura</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q1" value="C" id="q1c">
+                        <label for="q1c">Avere un debito complessivo non superiore a 500.000 euro</label>
+                    </div>
+                </div>
+
+                <!-- Domanda 2 -->
+                <div class="question-block">
+                    <span class="question-number">Domanda 2 di 10</span>
+                    <div class="question-text">
+                        Quante volte un debitore può beneficiare dell'esdebitazione dell'incapiente secondo la normativa vigente?
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q2" value="A" id="q2a">
+                        <label for="q2a">Una sola volta nella vita</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q2" value="B" id="q2b">
+                        <label for="q2b">Ogni 5 anni, purché non vi siano stati atti di frode</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q2" value="C" id="q2c">
+                        <label for="q2c">Due volte, ma solo se la prima procedura ha soddisfatto almeno il 20% dei creditori</label>
+                    </div>
+                </div>
+
+                <!-- Domanda 3 -->
+                <div class="question-block">
+                    <span class="question-number">Domanda 3 di 10</span>
+                    <div class="question-text">
+                        Nel Concordato Minore, quale maggioranza è richiesta per l'approvazione della proposta da parte dei creditori?
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q3" value="A" id="q3a">
+                        <label for="q3a">La maggioranza dei crediti ammessi al voto</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q3" value="B" id="q3b">
+                        <label for="q3b">Il 60% dei crediti ammessi al voto</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q3" value="C" id="q3c">
+                        <label for="q3c">L'unanimità dei creditori privilegiati</label>
+                    </div>
+                </div>
+
+                <!-- Domanda 4 -->
+                <div class="question-block">
+                    <span class="question-number">Domanda 4 di 10</span>
+                    <div class="question-text">
+                        È possibile prevedere la continuazione dell'attività imprenditoriale o professionale nel Concordato Minore?
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q4" value="A" id="q4a">
+                        <label for="q4a">No, il Concordato Minore ha natura esclusivamente liquidatoria</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q4" value="B" id="q4b">
+                        <label for="q4b">Sì, ed è anzi la finalità principale dell'istituto, salvo casi specifici di apporto di risorse esterne</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q4" value="C" id="q4c">
+                        <label for="q4c">Sì, ma solo se l'attività viene trasferita a un soggetto terzo entro 12 mesi</label>
+                    </div>
+                </div>
+
+                <!-- Domanda 5 -->
+                <div class="question-block">
+                    <span class="question-number">Domanda 5 di 10</span>
+                    <div class="question-text">
+                        Chi è il soggetto legittimato a presentare la domanda di accesso alla Liquidazione Controllata?
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q5" value="A" id="q5a">
+                        <label for="q5a">Esclusivamente il debitore</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q5" value="B" id="q5b">
+                        <label for="q5b">Il debitore, i creditori (anche in pendenza di procedure esecutive) e il Pubblico Ministero</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q5" value="C" id="q5c">
+                        <label for="q5c">Solo i creditori che vantano un credito superiore a 50.000 euro</label>
+                    </div>
+                </div>
+
+                <!-- Domanda 6 -->
+                <div class="question-block">
+                    <span class="question-number">Domanda 6 di 10</span>
+                    <div class="question-text">
+                        Qual è la durata minima della procedura di Liquidazione Controllata affinché il debitore possa ottenere l'esdebitazione di diritto?
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q6" value="A" id="q6a">
+                        <label for="q6a">5 anni dall'apertura della procedura</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q6" value="B" id="q6b">
+                        <label for="q6b">3 anni dall'apertura della procedura o al momento della chiusura se anteriore</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q6" value="C" id="q6c">
+                        <label for="q6c">18 mesi, prorogabili a 24 in caso di complessità</label>
+                    </div>
+                </div>
+
+                <!-- Domanda 7 -->
+                <div class="question-block">
+                    <span class="question-number">Domanda 7 di 10</span>
+                    <div class="question-text">
+                        Nella Ristrutturazione dei debiti del consumatore (ex Piano del consumatore), i creditori hanno diritto di voto sulla proposta?
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q7" value="A" id="q7a">
+                        <label for="q7a">Sì, la proposta deve essere approvata dal 60% dei creditori</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q7" value="B" id="q7b">
+                        <label for="q7b">No, la proposta è omologata dal Giudice sulla base di una valutazione di fattibilità e meritevolezza</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q7" value="C" id="q7c">
+                        <label for="q7c">Sì, ma il loro voto è vincolante solo per i creditori chirografari</label>
+                    </div>
+                </div>
+
+                <!-- Domanda 8 -->
+                <div class="question-block">
+                    <span class="question-number">Domanda 8 di 10</span>
+                    <div class="question-text">
+                        Quale condizione ostativa impedisce l'omologazione del piano di Ristrutturazione dei debiti del consumatore?
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q8" value="A" id="q8a">
+                        <label for="q8a">L'aver determinato la situazione di sovraindebitamento con colpa grave, malafede o frode</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q8" value="B" id="q8b">
+                        <label for="q8b">Avere un debito complessivo superiore a 100.000 euro</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q8" value="C" id="q8c">
+                        <label for="q8c">Avere più di 5 creditori</label>
+                    </div>
+                </div>
+
+                <!-- Domanda 9 -->
+                <div class="question-block">
+                    <span class="question-number">Domanda 9 di 10</span>
+                    <div class="question-text">
+                        Quale obbligo deontologico fondamentale deve rispettare il Gestore della Crisi in caso di precedenti rapporti professionali con il debitore?
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q9" value="A" id="q9a">
+                        <label for="q9a">Deve applicare una tariffa scontata del 20%</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q9" value="B" id="q9b">
+                        <label for="q9b">Deve astenersi dall'incarico per garantire il requisito di indipendenza e terzietà</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q9" value="C" id="q9c">
+                        <label for="q9c">Può accettare l'incarico purché lo comunichi al Tribunale</label>
+                    </div>
+                </div>
+
+                <!-- Domanda 10 -->
+                <div class="question-block">
+                    <span class="question-number">Domanda 10 di 10</span>
+                    <div class="question-text">
+                        Come deve comportarsi il Gestore della Crisi se rileva che il debitore ha occultato parte del patrimonio?
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q10" value="A" id="q10a">
+                        <label for="q10a">Deve segnalarlo immediatamente al Giudice e ai creditori, e può rinunciare all'incarico</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q10" value="B" id="q10b">
+                        <label for="q10b">Deve consigliare al debitore di integrare la domanda senza segnalare l'accaduto</label>
+                    </div>
+                    <div class="answer-option">
+                        <input type="radio" name="q10" value="C" id="q10c">
+                        <label for="q10c">Deve proseguire l'incarico ignorando il fatto se il valore è inferiore a 1.000 euro</label>
+                    </div>
+                </div>
+
+                <div class="submit-section">
+                    <button type="button" class="submit-btn" id="submitBtn">CONFERMA E INVIA</button>
+                    <p class="warning">⚠️ Una volta confermato, non sarà possibile modificare le risposte</p>
+                </div>
+            </form>
+        </div>
+
+        <div class="expired-message" id="expiredMessage">
+            <h2>⏰ TEMPO SCADUTO</h2>
+            <p>Il tempo a disposizione per completare il test è terminato.</p>
+            <p>Il questionario è stato automaticamente inviato con le risposte selezionate.</p>
+        </div>
+    </div>
+
+    <!-- Modal conferma -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <h2>Conferma invio</h2>
+            <p>Sei sicuro di voler inviare il questionario?<br>Non potrai più modificare le tue risposte.</p>
+            <button class="modal-btn" id="confirmSubmit">SÌ, INVIA</button>
+            <button class="modal-btn cancel" id="cancelSubmit">ANNULLA</button>
+        </div>
+    </div>
+
+    <script>
+        // Risposte corrette (per calcolo automatico punteggio)
+        const correctAnswers = {
+            q1: 'B', q2: 'A', q3: 'A', q4: 'B', q5: 'B',
+            q6: 'B', q7: 'B', q8: 'A', q9: 'B', q10: 'A'
+        };
+
+        // Timer - 60 minuti (3600 secondi)
+        let timeLeft = 3600;
+        let timerInterval;
+        let quizStartTime = new Date();
+
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Cambio colore quando mancano 5 minuti
+            if (timeLeft <= 300) {
+                document.querySelector('.timer-container').style.background = '#ff4757';
+            }
+            
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                autoSubmit();
+            }
+            
+            timeLeft--;
+        }
+
+        // Avvio timer
+        timerInterval = setInterval(updateTimer, 1000);
+        updateTimer();
+
+        // Gestione selezione risposte
+        document.querySelectorAll('.answer-option').forEach(option => {
+            option.addEventListener('click', function() {
+                const radio = this.querySelector('input[type="radio"]');
+                radio.checked = true;
+                
+                // Rimuovi classe selected da tutte le opzioni della stessa domanda
+                const questionName = radio.name;
+                document.querySelectorAll(`input[name="${questionName}"]`).forEach(r => {
+                    r.closest('.answer-option').classList.remove('selected');
+                });
+                
+                // Aggiungi classe selected all'opzione cliccata
+                this.classList.add('selected');
+            });
+        });
+
+        // Modal conferma
+        document.getElementById('submitBtn').addEventListener('click', function() {
+            const nome = document.getElementById('nome').value.trim();
+            const cognome = document.getElementById('cognome').value.trim();
+            
+            if (!nome || !cognome) {
+                alert('Per favore, inserisci Nome e Cognome prima di inviare.');
+                return;
+            }
+            
+            document.getElementById('confirmModal').style.display = 'flex';
+        });
+
+        document.getElementById('cancelSubmit').addEventListener('click', function() {
+            document.getElementById('confirmModal').style.display = 'none';
+        });
+
+        document.getElementById('confirmSubmit').addEventListener('click', function() {
+            submitQuiz();
+        });
+
+        function submitQuiz() {
+            clearInterval(timerInterval);
+            
+            const nome = document.getElementById('nome').value.trim();
+            const cognome = document.getElementById('cognome').value.trim();
+            const answers = {};
+            let score = 0;
+            
+            // Raccogli risposte e calcola punteggio
+            for (let i = 1; i <= 10; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                answers[`q${i}`] = selected ? selected.value : 'Non risposto';
+                
+                if (selected && selected.value === correctAnswers[`q${i}`]) {
+                    score++;
+                }
+            }
+            
+            const endTime = new Date();
+            const duration = Math.round((endTime - quizStartTime) / 1000 / 60); // minuti
+            
+            // Prepara dati per Google Sheets
+            const data = {
+                timestamp: new Date().toLocaleString('it-IT'),
+                nome: nome,
+                cognome: cognome,
+                punteggio: `${score}/10`,
+                durata: `${duration} minuti`,
+                ...answers
+            };
+            
+            // Invia a Google Sheets (URL da configurare)
+            sendToGoogleSheets(data);
+            
+            // Mostra messaggio di completamento
+            showCompletionMessage(score);
+        }
+
+        function autoSubmit() {
+            document.getElementById('quizContent').style.display = 'none';
+            document.getElementById('expiredMessage').style.display = 'block';
+            
+            const nome = document.getElementById('nome').value.trim() || 'Non specificato';
+            const cognome = document.getElementById('cognome').value.trim() || 'Non specificato';
+            const answers = {};
+            let score = 0;
+            
+            for (let i = 1; i <= 10; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                answers[`q${i}`] = selected ? selected.value : 'Non risposto';
+                
+                if (selected && selected.value === correctAnswers[`q${i}`]) {
+                    score++;
+                }
+            }
+            
+            const data = {
+                timestamp: new Date().toLocaleString('it-IT'),
+                nome: nome,
+                cognome: cognome,
+                punteggio: `${score}/10`,
+                durata: '60 minuti (scaduto)',
+                ...answers
+            };
+            
+            sendToGoogleSheets(data);
+        }
+
+        function sendToGoogleSheets(data) {
+            // IMPORTANTE: Sostituire questo URL con l'URL del Google Apps Script
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbzZAw4XHcpEk3LRM-AFE3fjedgYwH_p8wOoM_NSQwx1boWWSjysiGpwKuCYfhG2As_Q3Q/exec';
+            
+            fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(() => console.log('Dati inviati con successo'))
+            .catch(error => console.error('Errore:', error));
+        }
+
+        function showCompletionMessage(score) {
+            document.getElementById('confirmModal').style.display = 'none';
+            document.getElementById('quizContent').style.display = 'none';
+            
+            const message = document.getElementById('expiredMessage');
+            message.innerHTML = `
+                <h2 style="color: #2a5298;">✅ TEST COMPLETATO</h2>
+                <p style="font-size: 20px; margin: 20px 0;">Il tuo punteggio: <strong>${score}/10</strong></p>
+                <p>Le tue risposte sono state registrate con successo.</p>
+                <p style="margin-top: 30px; color: #666;">Grazie per aver partecipato all'esame.</p>
+            `;
+            message.style.display = 'block';
+        }
+
+        // Previeni refresh accidentale
+        window.addEventListener('beforeunload', function (e) {
+            if (timeLeft > 0) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+    </script>
+</body>
+</html>
